@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🔥 BarbecueBros – The Grand BBQ Scene</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍖</text></svg>"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --fire: #ff4500;
+        --ember: #ff8c00;
+        --gold: #ffd700;
+        --smoke: #110700;
+        --char: #1e0e04;
+        --cream: #fff8f0;
+        --meat: #8b2500;
+        --glow: rgba(255, 100, 0, 0.55);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--smoke);
+        font-family: "Nunito", sans-serif;
+        color: var(--cream);
+        overflow-x: hidden;
+      }
+
+      /* ════════════════════════════
+       LOADER
+    ════════════════════════════ */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: var(--smoke);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        transition:
+          opacity 0.6s ease,
+          visibility 0.6s ease;
+      }
+      #loader.hide {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .loader-logo {
+        font-family: "Bangers", cursive;
+        font-size: clamp(3rem, 12vw, 6rem);
+        letter-spacing: 0.06em;
+        background: linear-gradient(
+          160deg,
+          var(--gold) 0%,
+          var(--ember) 45%,
+          var(--fire) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: logoPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      @keyframes logoPop {
+        from {
+          transform: scale(0.4) rotate(-8deg);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1) rotate(0);
+          opacity: 1;
+        }
+      }
+      .loader-tagline {
+        color: var(--ember);
+        font-weight: 800;
+        font-size: clamp(0.85rem, 3vw, 1.1rem);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        animation: fadeUp 0.6s 0.4s ease both;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .loader-bar-wrap {
+        width: 240px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 99px;
+        overflow: hidden;
+        animation: fadeUp 0.5s 0.55s both;
+      }
+      .loader-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--fire), var(--gold));
+        border-radius: 99px;
+        animation: loadBar 2s 0.6s ease forwards;
+      }
+      @keyframes loadBar {
+        0% {
+          width: 0%;
+        }
+        40% {
+          width: 55%;
+        }
+        80% {
+          width: 85%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+      .loader-text {
+        font-size: 0.8rem;
+        color: #666;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        animation: fadeUp 0.4s 0.7s both;
+      }
+      .loader-flame {
+        font-size: 3.5rem;
+        animation: flameWiggle 1s ease-in-out infinite;
+      }
+      @keyframes flameWiggle {
+        0%,
+        100% {
+          transform: scaleY(1) rotate(-3deg);
+        }
+        50% {
+          transform: scaleY(1.12) rotate(3deg);
+        }
+      }
+
+      /* ════════════════════════════
+       FIRE BG
+    ════════════════════════════ */
+      .fire-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at 50% 115%,
+          #c43000 0%,
+          #5a1200 28%,
+          var(--smoke) 65%
+        );
+      }
+      .fire-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+        opacity: 0.4;
+      }
+      .ember {
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 1;
+        animation: rise linear infinite;
+      }
+      @keyframes rise {
+        0% {
+          transform: translateY(100vh) translateX(0) scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh) translateX(var(--dx)) scale(0);
+          opacity: 0;
+        }
+      }
+
+      /* ════════════════════════════
+       PAGE
+    ════════════════════════════ */
+      .page {
+        position: relative;
+        z-index: 2;
+      }
+
+      /* ── HERO ── */
+      .hero {
+        text-align: center;
+        padding: 4rem 1.5rem 2rem;
+        position: relative;
+      }
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 69, 0, 0.15);
+        border: 1px solid rgba(255, 100, 0, 0.35);
+        border-radius: 99px;
+        padding: 0.35rem 1.1rem;
+        font-size: 0.75rem;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ember);
+        margin-bottom: 1.4rem;
+        animation: pulse-ring 2.5s ease-in-out infinite;
+      }
+      @keyframes pulse-ring {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 80, 0, 0.3);
+        }
+        50% {
+          box-shadow: 0 0 0 10px rgba(255, 80, 0, 0);
+        }
+      }
+      .hero-eyebrow .dot {
+        width: 7px;
+        height: 7px;
+        background: var(--fire);
+        border-radius: 50%;
+        animation: blink 1.2s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.2;
+        }
+      }
+
+      .hero h1 {
+        font-family: "Bangers", cursive;
+        font-size: clamp(4rem, 14vw, 8rem);
+        line-height: 0.9;
+        letter-spacing: 0.04em;
+        background: linear-gradient(
+          175deg,
+          var(--gold) 0%,
+          var(--ember) 45%,
+          var(--fire) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 6px 32px var(--glow));
+        animation: heroFlicker 4s ease-in-out infinite;
+      }
+      @keyframes heroFlicker {
+        0%,
+        100% {
+          filter: drop-shadow(0 6px 32px rgba(255, 100, 0, 0.55));
+        }
+        50% {
+          filter: drop-shadow(0 6px 50px rgba(255, 210, 0, 0.8));
+        }
+      }
+      .hero-scene {
+        font-family: "Bangers", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.8rem);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255, 200, 0, 0.35);
+        margin-top: 0.2rem;
+        animation: fadeUp 0.7s 0.3s both;
+      }
+      .hero-sub {
+        font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+        color: var(--ember);
+        font-weight: 700;
+        margin-top: 0.8rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        animation: fadeUp 0.7s 0.5s both;
+      }
+
+      /* ── COUNTDOWN ── */
+      .countdown-row {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+        animation: fadeUp 0.7s 0.6s both;
+      }
+      .cd-block {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 140, 0, 0.25);
+        border-radius: 16px;
+        padding: 0.8rem 1.2rem;
+        text-align: center;
+        min-width: 70px;
+        backdrop-filter: blur(8px);
+      }
+      .cd-num {
+        font-family: "Bangers", cursive;
+        font-size: 2.2rem;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .cd-label {
+        font-size: 0.65rem;
+        color: #777;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-top: 0.15rem;
+      }
+
+      /* ── INFO STRIP ── */
+      .info-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+        padding: 2rem 1.5rem;
+        animation: fadeUp 0.7s 0.7s both;
+      }
+      .info-card {
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 140, 0, 0.22);
+        border-radius: 18px;
+        padding: 1rem 1.5rem;
+        text-align: center;
+        min-width: 130px;
+        backdrop-filter: blur(10px);
+        transition:
+          transform 0.25s,
+          border-color 0.25s,
+          box-shadow 0.25s;
+        cursor: default;
+      }
+      .info-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--ember);
+        box-shadow: 0 10px 30px rgba(255, 100, 0, 0.2);
+      }
+      .info-card .ic-icon {
+        font-size: 2rem;
+      }
+      .info-card .ic-label {
+        font-size: 0.68rem;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin-top: 0.3rem;
+      }
+      .info-card .ic-val {
+        font-size: 0.98rem;
+        font-weight: 900;
+        color: var(--gold);
+        margin-top: 0.15rem;
+      }
+
+      /* ── SECTION TITLE ── */
+      .sec-title {
+        font-family: "Bangers", cursive;
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+        letter-spacing: 0.06em;
+        color: var(--ember);
+        text-align: center;
+        margin-bottom: 1.2rem;
+      }
+
+      /* ── PRICE ── */
+      .price-section {
+        text-align: center;
+        padding: 1rem 1.5rem 2.5rem;
+      }
+      .price-box {
+        display: inline-block;
+        background: linear-gradient(140deg, #7a1e00, #c43000, #ff4500);
+        border-radius: 28px;
+        padding: 2.2rem 3.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 16px 70px rgba(255, 69, 0, 0.45);
+        animation: float 4s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      .price-box::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 12px,
+          rgba(255, 255, 255, 0.025) 12px,
+          rgba(255, 255, 255, 0.025) 24px
+        );
+      }
+      .price-amount {
+        font-family: "Bangers", cursive;
+        font-size: clamp(3.5rem, 12vw, 6rem);
+        letter-spacing: 0.06em;
+        color: var(--gold);
+        line-height: 1;
+        text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        position: relative;
+      }
+      .price-note {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-top: 0.5rem;
+        font-weight: 700;
+        position: relative;
+      }
+      .refund-note {
+        margin-top: 1.2rem;
+        font-size: 0.88rem;
+        color: #999;
+        max-width: 360px;
+        margin-inline: auto;
+        line-height: 1.7;
+      }
+
+      /* ── INCLUDED ── */
+      .included {
+        padding: 1rem 1.5rem 2.5rem;
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .include-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 0.85rem;
+      }
+      .include-item {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 140, 0, 0.18);
+        border-radius: 16px;
+        padding: 1rem;
+        text-align: center;
+        font-size: 0.9rem;
+        font-weight: 800;
+        transition: all 0.25s;
+        cursor: default;
+      }
+      .include-item:hover {
+        background: rgba(255, 120, 0, 0.18);
+        border-color: var(--ember);
+        transform: translateY(-3px);
+      }
+      .include-item span {
+        display: block;
+        font-size: 2rem;
+        margin-bottom: 0.4rem;
+      }
+
+      /* ── MEAT CARDS ── */
+      .meat-section {
+        padding: 1rem 1.5rem 2.5rem;
+        max-width: 700px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .meat-cards {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .meat-card {
+        background: rgba(255, 255, 255, 0.06);
+        border: 2.5px solid rgba(255, 140, 0, 0.2);
+        border-radius: 20px;
+        padding: 1.4rem 2rem;
+        cursor: pointer;
+        transition: all 0.25s;
+        flex: 1;
+        min-width: 110px;
+      }
+      .meat-card:hover,
+      .meat-card.active {
+        background: rgba(255, 69, 0, 0.22);
+        border-color: var(--fire);
+        transform: scale(1.05);
+        box-shadow: 0 8px 36px rgba(255, 69, 0, 0.3);
+      }
+      .meat-card .mc-icon {
+        font-size: 2.8rem;
+      }
+      .meat-card .mc-name {
+        font-weight: 900;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+      }
+
+      /* ── MASALA ── */
+      .masala-section {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 0.5rem 1.5rem 2.5rem;
+        text-align: center;
+      }
+      .masala-section h3 {
+        font-family: "Bangers", cursive;
+        font-size: 1.9rem;
+        letter-spacing: 0.05em;
+        color: var(--gold);
+        margin-bottom: 1rem;
+      }
+      .toggle-row {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .toggle-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 2px solid rgba(255, 140, 0, 0.22);
+        border-radius: 99px;
+        color: var(--cream);
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: 0.95rem;
+        padding: 0.7rem 1.8rem;
+        cursor: pointer;
+        transition: all 0.22s;
+      }
+      .toggle-btn:hover,
+      .toggle-btn.active {
+        background: linear-gradient(135deg, var(--fire), var(--ember));
+        border-color: var(--gold);
+        color: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(255, 100, 0, 0.35);
+      }
+
+      /* ── BBQ IMAGE STRIP ── */
+      .img-strip {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 1.5rem 2rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .img-strip::-webkit-scrollbar {
+        height: 4px;
+      }
+      .img-strip::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 99px;
+      }
+      .img-strip::-webkit-scrollbar-thumb {
+        background: var(--ember);
+        border-radius: 99px;
+      }
+      .img-card {
+        flex-shrink: 0;
+        scroll-snap-align: start;
+        width: 200px;
+        height: 150px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 140, 0, 0.2);
+        font-size: 5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.05);
+        transition:
+          transform 0.25s,
+          box-shadow 0.25s;
+        cursor: default;
+      }
+      .img-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 30px rgba(255, 100, 0, 0.3);
+      }
+
+      /* ── CTA ── */
+      .cta-section {
+        text-align: center;
+        padding: 1rem 1.5rem 4rem;
+      }
+      .cta-btn {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--fire) 0%, var(--gold) 100%);
+        color: var(--smoke);
+        font-family: "Bangers", cursive;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        letter-spacing: 0.1em;
+        padding: 1rem 3.5rem;
+        border-radius: 99px;
+        text-decoration: none;
+        box-shadow: 0 10px 50px rgba(255, 100, 0, 0.5);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        animation: ctaPulse 2.8s ease-in-out infinite;
+      }
+      @keyframes ctaPulse {
+        0%,
+        100% {
+          box-shadow: 0 10px 50px rgba(255, 100, 0, 0.5);
+        }
+        50% {
+          box-shadow: 0 14px 70px rgba(255, 210, 0, 0.7);
+        }
+      }
+      .cta-btn:hover {
+        transform: scale(1.07) translateY(-4px);
+      }
+      .cta-sub {
+        margin-top: 0.9rem;
+        font-size: 0.85rem;
+        color: #777;
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        text-align: center;
+        padding: 1.5rem;
+        font-size: 0.8rem;
+        color: #444;
+        border-top: 1px solid rgba(255, 140, 0, 0.08);
+      }
+
+      /* ── SCROLL REVEAL ── */
+      .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+          opacity 0.65s ease,
+          transform 0.65s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* ── TOAST ── */
+      #toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: rgba(30, 14, 4, 0.95);
+        border: 1px solid rgba(255, 140, 0, 0.4);
+        color: var(--cream);
+        padding: 0.7rem 1.5rem;
+        border-radius: 99px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 999;
+        white-space: nowrap;
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════ LOADER ═══════ -->
+    <div id="loader">
+      <div class="loader-flame">🔥</div>
+      <div class="loader-logo">BarbecueBros</div>
+      <div class="loader-tagline">Welcome to BBQ Scene — On Hai! 🍖</div>
+      <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+      <div class="loader-text">Loading the Grill…</div>
+    </div>
+
+    <!-- ═══════ FIRE BG ═══════ -->
+    <div class="fire-bg"></div>
+    <div id="embers"></div>
+
+    <!-- ═══════ PAGE ═══════ -->
+    <div class="page">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-eyebrow">
+          <span class="dot"></span>🔥 Grand Event – 2026
+        </div>
+        <h1>BarbecueBros</h1>
+        <div class="hero-scene">BBQ Scene</div>
+        <p class="hero-sub">Main BBQ Party — You're Invited! 🍖</p>
+
+        <!-- COUNTDOWN -->
+        <div class="countdown-row">
+          <div class="cd-block">
+            <div class="cd-num" id="cd-d">00</div>
+            <div class="cd-label">Days</div>
+          </div>
+          <div class="cd-block">
+            <div class="cd-num" id="cd-h">00</div>
+            <div class="cd-label">Hours</div>
+          </div>
+          <div class="cd-block">
+            <div class="cd-num" id="cd-m">00</div>
+            <div class="cd-label">Mins</div>
+          </div>
+          <div class="cd-block">
+            <div class="cd-num" id="cd-s">00</div>
+            <div class="cd-label">Secs</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INFO -->
+      <div class="info-strip reveal">
+        <div class="info-card">
+          <div class="ic-icon">📅</div>
+          <div class="ic-label">Date</div>
+          <div class="ic-val">This Tuesday</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">⏰</div>
+          <div class="ic-label">Timing</div>
+          <div class="ic-val">8:00 AM – 6:00 PM</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">📍</div>
+          <div class="ic-label">Venue</div>
+          <div class="ic-val">Outdoor BBQ</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">👥</div>
+          <div class="ic-label">Open To</div>
+          <div class="ic-val">All Members</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">💰</div>
+          <div class="ic-label">Entry</div>
+          <div class="ic-val">Rs. 500 / person</div>
+        </div>
+      </div>
+
+      <!-- IMAGE STRIP -->
+      <div class="img-strip reveal">
+        <div class="img-card">🥩</div>
+        <div class="img-card">🔥</div>
+        <div class="img-card">🍗</div>
+        <div class="img-card">🌶️</div>
+        <div class="img-card">🥤</div>
+        <div class="img-card">☕</div>
+        <div class="img-card">🧅</div>
+        <div class="img-card">🎉</div>
+      </div>
+
+      <!-- PRICE -->
+      <section class="price-section reveal">
+        <div class="price-box">
+          <div class="price-amount">Rs. 500</div>
+          <div class="price-note">Per Person · All Inclusive 🔥</div>
+        </div>
+        <p class="refund-note">
+          💸 Any leftover money will be
+          <strong style="color: var(--gold)">refunded back</strong> to all
+          attendees. Those bringing meat also contribute towards cold drinks,
+          raita & onions.
+        </p>
+      </section>
+
+      <!-- INCLUDED -->
+      <section class="included reveal">
+        <h2 class="sec-title">🍖 What's Included</h2>
+        <div class="include-grid">
+          <div class="include-item"><span>🥩</span>BBQ Meat</div>
+          <div class="include-item"><span>🥤</span>Cold Drinks</div>
+          <div class="include-item"><span>🧅</span>Onions</div>
+          <div class="include-item"><span>🥛</span>Raita</div>
+          <div class="include-item"><span>☕</span>Tea</div>
+          <div class="include-item"><span>🌶️</span>Spices & Extras</div>
+          <div class="include-item"><span>🎉</span>Party Vibes</div>
+          <div class="include-item"><span>🔥</span>Charcoal & Grill</div>
+        </div>
+      </section>
+
+      <!-- MEAT -->
+      <section class="meat-section reveal">
+        <h2 class="sec-title">🥩 Choose Your Meat</h2>
+        <div class="meat-cards">
+          <div class="meat-card active" onclick="selectMeat(this)">
+            <div class="mc-icon">🐔</div>
+            <div class="mc-name">Chicken</div>
+          </div>
+          <div class="meat-card" onclick="selectMeat(this)">
+            <div class="mc-icon">🐄</div>
+            <div class="mc-name">Beef</div>
+          </div>
+          <div class="meat-card" onclick="selectMeat(this)">
+            <div class="mc-icon">🍖</div>
+            <div class="mc-name">Mixed</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MASALA -->
+      <section class="masala-section reveal">
+        <h3>🌶️ Masala Application?</h3>
+        <div class="toggle-row">
+          <button class="toggle-btn active" onclick="selectMasala(this)">
+            👨‍🍳 You Apply It
+          </button>
+          <button class="toggle-btn" onclick="selectMasala(this)">
+            🙋 I'll Do It Myself
+          </button>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta-section reveal">
+        <a href="register.html" class="cta-btn"
+          >🔥 Register &amp; Pay Now</a
+        >
+        <p class="cta-sub">Secure your spot · Rs. 500 only · Limited spots!</p>
+      </section>
+
+      <footer>
+        © 2026 BarbecueBros · Made with 🔥 &amp; love · All rights reserved
+      </footer>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+      /* ── LOADER ── */
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          document.getElementById("loader").classList.add("hide");
+        }, 2800);
+      });
+
+      /* ── EMBERS ── */
+      const ec = document.getElementById("embers");
+      const ecol = ["#ff4500", "#ff8c00", "#ffd700", "#ff6347", "#ffb347"];
+      for (let i = 0; i < 30; i++) {
+        const e = document.createElement("div");
+        e.className = "ember";
+        const s = Math.random() * 5 + 2;
+        e.style.cssText = `width:${s}px;height:${s}px;background:${ecol[Math.floor(Math.random() * ecol.length)]};left:${Math.random() * 100}%;bottom:0;--dx:${(Math.random() - 0.5) * 220}px;animation-duration:${3 + Math.random() * 5}s;animation-delay:${Math.random() * 7}s;opacity:${Math.random() * 0.6 + 0.15};`;
+        ec.appendChild(e);
+      }
+
+      /* ── SCROLL REVEAL ── */
+      const obs = new IntersectionObserver(
+        (es) => {
+          es.forEach((e) => {
+            if (e.isIntersecting) e.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.12 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+      /* ── MEAT ── */
+      function selectMeat(c) {
+        document
+          .querySelectorAll(".meat-card")
+          .forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+      }
+      function selectMasala(b) {
+        document
+          .querySelectorAll(".toggle-btn")
+          .forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+      }
+
+      /* ── COUNTDOWN (Saturday of this week 8 AM) ── */
+      function getEventDate() {
+        const now = new Date();
+        const day = now.getDay();
+        const diff = (3 - day + 7) % 7 || 7;
+        const ev = new Date(now);
+        ev.setDate(now.getDate() + diff);
+        ev.setHours(8, 0, 0, 0);
+        return ev;
+      }
+      function tick() {
+        const now = new Date(),
+          ev = getEventDate();
+        let diff = Math.max(0, ev - now);
+        const d = Math.floor(diff / 864e5);
+        diff %= 864e5;
+        const h = Math.floor(diff / 36e5);
+        diff %= 36e5;
+        const m = Math.floor(diff / 6e4);
+        diff %= 6e4;
+        const s = Math.floor(diff / 1e3);
+        const pad = (n) => String(n).padStart(2, "0");
+        document.getElementById("cd-d").textContent = pad(d);
+        document.getElementById("cd-h").textContent = pad(h);
+        document.getElementById("cd-m").textContent = pad(m);
+        document.getElementById("cd-s").textContent = pad(s);
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      let toastT;
+      function showToast(m) {
+        const t = document.getElementById("toast");
+        t.textContent = m;
+        t.classList.add("show");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => t.classList.remove("show"), 2800);
+      }
+    </script>
+  </body>
+</html>
